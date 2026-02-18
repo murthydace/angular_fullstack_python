@@ -1,0 +1,60 @@
+trigger:
+- main
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+variables:
+  EC2_HOST: 'your-ec2-ip'
+  EC2_USER: 'ubuntu'
+
+stages:
+
+- stage: Build
+  jobs:
+  - job: BuildFrontend
+    steps:
+    - task: NodeTool@0
+      inputs:
+        versionSpec: '18.x'
+
+    - script: |
+        cd frontend
+        npm install
+        npm run build -- --configuration production
+      displayName: 'Build Angular'
+
+    - publish: frontend/dist
+      artifact: angular
+
+  - job: BuildBackend
+    steps:
+    - task: UsePythonVersion@0
+      inputs:
+        versionSpec: '3.10'
+
+    - script: |
+        cd backend
+        pip install -r requirements.txt
+      displayName: 'Install Backend Dependencies'
+
+- stage: Deploy
+  jobs:
+  - job: DeployToEC2
+    steps:
+    - download: current
+      artifact: angular
+
+    - task: CopyFilesOverSSH@0
+      inputs:
+        sshEndpoint: 'aws-ssh-connection'
+        sourceFolder: '$(Pipeline.Workspace)/angular'
+        targetFolder: '/var/www/frontend'
+
+    - task: SSH@0
+      inputs:
+        sshEndpoint: 'aws-ssh-connection'
+        runOptions: 'commands'
+        commands: |
+          sudo systemctl restart fastapi
+          sudo systemctl restart nginx
