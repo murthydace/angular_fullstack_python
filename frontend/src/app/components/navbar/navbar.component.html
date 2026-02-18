@@ -1,0 +1,32 @@
+<nav class="navbar">
+  <div class="navbar-brand">
+    <span class="brand-icon">⚡</span>
+    <span class="brand-name">SampleApp</span>
+  </div>
+
+  <button class="hamburger" (click)="toggleMenu()" [class.open]="menuOpen">
+    <span></span><span></span><span></span>
+  </button>
+
+  <ul class="nav-links" [class.open]="menuOpen">
+    <li>
+      <a routerLink="/dashboard" routerLinkActive="active" (click)="menuOpen=false">
+        <span class="nav-icon">📊</span> Dashboard
+      </a>
+    </li>
+    <li>
+      <a routerLink="/users" routerLinkActive="active" (click)="menuOpen=false">
+        <span class="nav-icon">👥</span> Users
+      </a>
+    </li>
+    <li>
+      <a routerLink="/products" routerLinkActive="active" (click)="menuOpen=false">
+        <span class="nav-icon">📦</span> Products
+      </a>
+    </li>
+  </ul>
+
+  <div class="api-badge">
+    <span class="dot"></span> FastAPI Connected
+  </div>
+</nav>

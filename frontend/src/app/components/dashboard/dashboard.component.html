@@ -1,0 +1,89 @@
+<div class="dashboard">
+    <div class="page-header">
+        <h1>Dashboard</h1>
+        <p class="subtitle">Overview of your FastAPI application</p>
+        <button class="refresh-btn" (click)="loadData()">↻ Refresh</button>
+    </div>
+
+    <!-- Error Banner -->
+    <div class="error-banner" *ngIf="error">
+        <span>⚠️</span>
+        <div>
+            <strong>Connection Error</strong>
+            <p>{{ error }}</p>
+        </div>
+    </div>
+
+    <!-- Loading -->
+    <div class="loading-grid" *ngIf="loading && !error">
+        <div class="skeleton-card" *ngFor="let i of [1,2,3,4]"></div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="stats-grid" *ngIf="!loading && stats">
+        <div class="stat-card purple">
+            <div class="stat-icon">👥</div>
+            <div class="stat-info">
+                <span class="stat-value">{{ stats.total_users }}</span>
+                <span class="stat-label">Total Users</span>
+            </div>
+        </div>
+        <div class="stat-card blue">
+            <div class="stat-icon">📦</div>
+            <div class="stat-info">
+                <span class="stat-value">{{ stats.total_products }}</span>
+                <span class="stat-label">Total Products</span>
+            </div>
+        </div>
+        <div class="stat-card green">
+            <div class="stat-icon">🏪</div>
+            <div class="stat-info">
+                <span class="stat-value">{{ stats.total_stock }}</span>
+                <span class="stat-label">Total Stock</span>
+            </div>
+        </div>
+        <div class="stat-card orange">
+            <div class="stat-icon">💰</div>
+            <div class="stat-info">
+                <span class="stat-value">${{ stats.average_product_price }}</span>
+                <span class="stat-label">Avg. Price</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Health & Categories -->
+    <div class="info-grid" *ngIf="!loading && health && stats">
+        <div class="info-card">
+            <h3>🩺 API Health</h3>
+            <div class="health-row">
+                <span class="health-label">Status</span>
+                <span class="badge green">{{ health.status }}</span>
+            </div>
+            <div class="health-row">
+                <span class="health-label">Last Checked</span>
+                <span class="health-val">{{ health.timestamp | date:'medium' }}</span>
+            </div>
+            <div class="health-row">
+                <span class="health-label">Users in DB</span>
+                <span class="health-val">{{ health.users_count }}</span>
+            </div>
+            <div class="health-row">
+                <span class="health-label">Products in DB</span>
+                <span class="health-val">{{ health.products_count }}</span>
+            </div>
+        </div>
+
+        <div class="info-card">
+            <h3>🏷️ Product Categories</h3>
+            <div class="categories">
+                <span class="category-chip" *ngFor="let cat of stats.categories">{{ cat }}</span>
+            </div>
+            <div class="api-links">
+                <h4>API Endpoints</h4>
+                <a href="http://localhost:8000/docs" target="_blank" class="api-link">📄 Swagger UI</a>
+                <a href="http://localhost:8000/redoc" target="_blank" class="api-link">📘 ReDoc</a>
+                <a href="http://localhost:8000/health" target="_blank" class="api-link">🩺 Health Check</a>
+            </div>
+        </div>
+    </div>
+</div>

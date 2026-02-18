@@ -1,0 +1,88 @@
+<div class="page">
+    <div class="page-header">
+        <div>
+            <h1>Users</h1>
+            <p class="subtitle">Manage application users via FastAPI</p>
+        </div>
+        <button class="btn-primary" (click)="openCreate()">+ Add User</button>
+    </div>
+
+    <!-- Alerts -->
+    <div class="alert error" *ngIf="error">⚠️ {{ error }}</div>
+    <div class="alert success" *ngIf="successMsg">✅ {{ successMsg }}</div>
+
+    <!-- Loading -->
+    <div class="skeleton-table" *ngIf="loading">
+        <div class="skeleton-row" *ngFor="let i of [1,2,3]"></div>
+    </div>
+
+    <!-- Table -->
+    <div class="table-card" *ngIf="!loading">
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Created</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let user of users" class="table-row">
+                    <td>
+                        <div class="user-cell">
+                            <div class="avatar">{{ user.name.charAt(0) }}</div>
+                            <span>{{ user.name }}</span>
+                        </div>
+                    </td>
+                    <td class="muted">{{ user.email }}</td>
+                    <td>
+                        <span class="badge" [ngClass]="getRoleBadgeClass(user.role)">{{ user.role }}</span>
+                    </td>
+                    <td class="muted">{{ user.created_at | date:'mediumDate' }}</td>
+                    <td>
+                        <div class="actions">
+                            <button class="btn-icon edit" (click)="openEdit(user)" title="Edit">✏️</button>
+                            <button class="btn-icon delete" (click)="deleteUser(user.id)" title="Delete">🗑️</button>
+                        </div>
+                    </td>
+                </tr>
+                <tr *ngIf="users.length === 0">
+                    <td colspan="5" class="empty">No users found. Create one!</td>
+                </tr>
+            </tbody>
+        </table>
+        <div class="table-footer">{{ users.length }} user(s) total</div>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal-overlay" *ngIf="showModal" (click)="closeModal()">
+        <div class="modal" (click)="$event.stopPropagation()">
+            <div class="modal-header">
+                <h2>{{ editMode ? 'Edit User' : 'Create User' }}</h2>
+                <button class="close-btn" (click)="closeModal()">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Full Name *</label>
+                    <input type="text" [(ngModel)]="form.name" placeholder="John Doe" />
+                </div>
+                <div class="form-group">
+                    <label>Email *</label>
+                    <input type="email" [(ngModel)]="form.email" placeholder="john@example.com" />
+                </div>
+                <div class="form-group">
+                    <label>Role</label>
+                    <select [(ngModel)]="form.role">
+                        <option *ngFor="let r of roles" [value]="r">{{ r }}</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" (click)="closeModal()">Cancel</button>
+                <button class="btn-primary" (click)="submit()">{{ editMode ? 'Update' : 'Create' }}</button>
+            </div>
+        </div>
+    </div>
+</div>
